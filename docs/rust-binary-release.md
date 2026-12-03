@@ -6,14 +6,14 @@ behind `rust-release.yml`, which still owns the tag and the release.
 ```yaml
 jobs:
   release:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-release.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-release.yml@v1
     with:
       publish-args: '--features hdf5-static'
     secrets: inherit
 
   binaries:
     needs: release
-    uses: GregorLueg/personal-actions/.github/workflows/rust-binary-release.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-binary-release.yml@v1
     with:
       binary: splatter-sc
       build-args: '--features hdf5-static'

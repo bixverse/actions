@@ -31,7 +31,7 @@ permissions:
   id-token: write
 jobs:
   build:
-    uses: GregorLueg/personal-actions/.github/workflows/python-maturin-release.yml@v1
+    uses: bixverse/actions/.github/workflows/python-maturin-release.yml@v1
     with:
       sdist: false
 

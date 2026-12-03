@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   tag:
-    uses: GregorLueg/personal-actions/.github/workflows/r-auto-tag.yml@v1
+    uses: bixverse/actions/.github/workflows/r-auto-tag.yml@v1
     secrets: inherit
 ```
 

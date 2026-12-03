@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    uses: GregorLueg/personal-actions/.github/workflows/r-cmd-check.yml@v1
+    uses: bixverse/actions/.github/workflows/r-cmd-check.yml@v1
     with:
       rust: true
       gpu: false

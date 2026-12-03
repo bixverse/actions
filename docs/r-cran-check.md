@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 jobs:
   cran-check:
-    uses: GregorLueg/personal-actions/.github/workflows/r-cran-check.yml@v1
+    uses: bixverse/actions/.github/workflows/r-cran-check.yml@v1
     with:
       msrv: 1.90.0
     secrets: inherit

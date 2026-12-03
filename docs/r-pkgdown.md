@@ -14,7 +14,7 @@ permissions:
   contents: write
 jobs:
   pkgdown:
-    uses: GregorLueg/personal-actions/.github/workflows/r-pkgdown.yml@v1
+    uses: bixverse/actions/.github/workflows/r-pkgdown.yml@v1
     with:
       rust: true
       gpu: false

@@ -27,7 +27,7 @@ permissions:
   id-token: write
 jobs:
   conda:
-    uses: GregorLueg/personal-actions/.github/workflows/r-conda-release.yml@v1
+    uses: bixverse/actions/.github/workflows/r-conda-release.yml@v1
     with:
       channel: https://prefix.dev/gregorlueg/bixverse
       ref: ${{ inputs.ref }}

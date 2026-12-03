@@ -125,7 +125,7 @@ jobs:
             [ -z "$name" ] && continue
             url="https://crates.io/api/v1/crates/$name/$VERSION"
             code=$(curl -sS -o /dev/null -w '%{http_code}' \
-              -H 'User-Agent: personal-actions (github.com/GregorLueg/personal-actions)' \
+              -H 'User-Agent: bixverse-actions (github.com/bixverse/actions)' \
               --retry 3 --retry-delay 5 --retry-connrefused "$url")
             case "$code" in
               200) echo "$name $VERSION is already on crates.io" ;;

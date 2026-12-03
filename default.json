@@ -4,9 +4,9 @@
   "dependencyDashboard": true,
   "packageRules": [
     {
-      "description": "personal-actions callers pin a moving major tag on purpose",
+      "description": "bixverse/actions callers pin a moving major tag on purpose",
       "matchManagers": ["github-actions"],
-      "matchPackageNames": ["GregorLueg/personal-actions"],
+      "matchPackageNames": ["bixverse/actions"],
       "enabled": false
     }
   ]

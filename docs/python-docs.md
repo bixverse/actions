@@ -18,7 +18,7 @@ permissions:
   contents: write
 jobs:
   docs:
-    uses: GregorLueg/personal-actions/.github/workflows/python-docs.yml@v1
+    uses: bixverse/actions/.github/workflows/python-docs.yml@v1
 ```
 
 | input | type | default | what it does |

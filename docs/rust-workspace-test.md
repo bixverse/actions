@@ -7,7 +7,7 @@ file rather than more inputs on that one.
 ```yaml
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-workspace-test.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-workspace-test.yml@v1
     with:
       cpu-runs: |
         -p bixverse-core

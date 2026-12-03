@@ -14,7 +14,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-release.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-release.yml@v1
     with:
       publish-args: '--features parametric,fft_tsne,gpu'
     secrets: inherit

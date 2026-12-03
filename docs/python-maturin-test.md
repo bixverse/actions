@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/python-maturin-test.yml@v1
+    uses: bixverse/actions/.github/workflows/python-maturin-test.yml@v1
     with:
       package: ann_search
       extra-deps: 'scikit-learn'

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/python-test.yml@v1
+    uses: bixverse/actions/.github/workflows/python-test.yml@v1
     with:
       python-versions: '["3.12","3.13"]'
       windows: false

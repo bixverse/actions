@@ -6,7 +6,7 @@ one version through `[workspace.package]`.
 ```yaml
 jobs:
   release:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-workspace-release.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-workspace-release.yml@v1
     with:
       needs-r: true
     secrets: inherit

@@ -1,9 +1,13 @@
-# personal-actions
+# actions
 
-Reusable GitHub Actions workflows for my R packages, Rust crates and Python
-packages. The CI logic lives here once. Consuming repos keep a thin caller
+Reusable GitHub Actions workflows for the bixverse R packages, Rust crates and
+Python packages. The CI logic lives here once. Consuming repos keep a thin caller
 pinned to `@v1`, so fixing a cache key is one commit plus a tag move rather than
 eleven PRs.
+
+Copied from `GregorLueg/personal-actions` for the move to the org. That copy is
+frozen apart from bug fixes, which land in both, and gets archived once every
+repo calls this one.
 
 Scaffolding that has to exist inside each repo, the callers included, is shipped
 by the copier template in

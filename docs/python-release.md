@@ -15,7 +15,7 @@ permissions:
   id-token: write
 jobs:
   release:
-    uses: GregorLueg/personal-actions/.github/workflows/python-release.yml@v1
+    uses: bixverse/actions/.github/workflows/python-release.yml@v1
 ```
 
 | input | type | default | what it does |

@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-test.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-test.yml@v1
     with:
       cpu-args: '--release --no-default-features'
       gpu-args: '--release --features gpu,parametric,fft_tsne'

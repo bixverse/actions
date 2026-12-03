@@ -97,3 +97,14 @@ The publish path is worth the extra care for that reason. Before moving `v1`
 after a change to `rust-release.yml`, point one consumer's caller at the branch
 (`rust-release.yml@<branch>` is valid) and dispatch it, rather than deploying to
 six crates on an untested path.
+
+---
+
+<p align="center">
+  <a href="https://github.com/bixverse">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png">
+      <img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240">
+    </picture>
+  </a>
+</p>

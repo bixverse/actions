@@ -28,7 +28,7 @@ jobs:
 |---|---|---|---|
 | `working-directory` | string | `python` | Where `Cargo.toml` and `pyproject.toml` live. |
 | `package` | string | `''` | Import name, for `ty check`. Defaults to the directory's basename, which is wrong whenever that is `python`. |
-| `python-versions` | string | `'["3.10","3.13"]'` | JSON array. Tested in turn inside one job per OS. |
+| `python-versions` | string | `'["3.10","3.14"]'` | JSON array. Tested in turn inside one job per OS. |
 | `macos` | boolean | `true` | |
 | `windows` | boolean | `false` | |
 | `maturin-args` | string | `--release` | Appended to `maturin develop`. |

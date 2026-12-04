@@ -28,7 +28,7 @@ on:
           abi3 build one wheel covers the whole range, so the ends of it are
           what matter and the middle buys nothing.
         type: string
-        default: '["3.10","3.13"]'
+        default: '["3.10","3.14"]'
       macos:
         description: Include macos-latest in the test matrix.
         type: boolean

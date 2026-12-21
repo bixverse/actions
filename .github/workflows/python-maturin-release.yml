@@ -77,9 +77,11 @@ on:
       linux-arm64-manylinux:
         description: >-
           manylinux tag for the aarch64 wheel alone, empty for `manylinux`.
-          manylinux2014's cross image has gcc 4.8, so C++14 deps need `2_28`.
+          `2_28` because manylinux2014's cross image has gcc 4.8: C++14 deps
+          fail to build, and C that calls NEON intrinsics its arm_neon.h lacks
+          (vaddvq_f32, ...) builds a wheel that fails on import.
         type: string
-        default: ''
+        default: '2_28'
       maturin-args:
         description: >-
           Args appended to every `maturin build`, e.g. "--no-default-features"
@@ -150,6 +152,7 @@ jobs:
       # since; the triggering commit otherwise.
       ref: ${{ steps.ref.outputs.ref }}
       matrix: ${{ steps.matrix.outputs.include }}
+      linux-matrix: ${{ steps.matrix.outputs.linux }}
       should-build: ${{ steps.pypi.outputs.published != 'true' }}
     steps:
       - uses: actions/checkout@v7
@@ -300,6 +303,10 @@ jobs:
               '. + [{name: "linux-arm64", runner: "ubuntu-latest", target: "aarch64", manylinux: $m}]' <<< "$include")
           fi
           echo "include=$include" >> "$GITHUB_OUTPUT"
+          # the import check runs each Linux wheel on a native runner
+          linux=$(jq -c 'map(select(.name | startswith("linux")))
+            | map({name, runner: (if .target == "aarch64" then "ubuntu-24.04-arm" else "ubuntu-latest" end)})' <<< "$include")
+          echo "linux=$linux" >> "$GITHUB_OUTPUT"
 
   # One wheel per platform. abi3 means a single wheel covers every supported
   # interpreter, so the matrix is platforms only. Whatever the release tag
@@ -337,6 +344,46 @@ jobs:
           name: dist-${{ needs.version.outputs.name }}-${{ matrix.name }}
           path: ${{ inputs.working-directory }}/dist/*.whl
           if-no-files-found: error
+
+  # Installs each Linux wheel on a runner of its own architecture and imports
+  # every top-level module in it. The aarch64 wheel is cross-compiled, so
+  # nothing else ever loads it before PyPI does; an undefined symbol only shows
+  # up at import. A failure here fails the call and so skips the caller's
+  # publish.
+  import-check:
+    name: Import ${{ matrix.name }} wheel
+    needs: [version, wheels]
+    if: needs.version.outputs.should-build == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.version.outputs.linux-matrix) }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-${{ needs.version.outputs.name }}-${{ matrix.name }}
+          path: dist
+
+      - uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Install the wheel and import it
+        run: |
+          set -euo pipefail
+          wheel=$(ls dist/*.whl)
+          uv venv --quiet --python 3.12
+          uv pip install --quiet "$wheel"
+          .venv/bin/python - "$wheel" <<'PY'
+          import importlib, sys, zipfile
+          tops = {n.split("/")[0] for n in zipfile.ZipFile(sys.argv[1]).namelist()}
+          mods = sorted({t.split(".")[0] for t in tops if not t.endswith((".dist-info", ".data"))})
+          for m in mods:
+              importlib.import_module(m)
+              print(f"import {m}: ok")
+          PY
 
   sdist:
     name: Source distribution
@@ -380,7 +427,7 @@ jobs:
   # read the log for it.
   summary:
     name: Summary
-    needs: [version, wheels, sdist]
+    needs: [version, wheels, import-check, sdist]
     if: always() && needs.version.result == 'success'
     runs-on: ubuntu-latest
     steps:
@@ -391,6 +438,7 @@ jobs:
             - tag `${{ needs.version.outputs.tag }}`: ${{ inputs.tag && 'requested' || 'skipped (tag: false)' }}
             - already on PyPI: ${{ needs.version.outputs.should-build == 'true' && 'no' || 'yes, nothing built' }}
             - wheels: ${{ needs.wheels.result }}
+            - Linux wheel imports: ${{ needs.import-check.result }}
             - sdist: ${{ needs.sdist.result }}
             - index checked: ${{ inputs.repository-url || 'https://upload.pypi.org/legacy/' }}
             - upload: the caller's own job, see the README

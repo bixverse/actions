@@ -66,7 +66,8 @@ in if it uses one.
 | `repository-url` | string | `''` | Which index the version check consults. `https://test.pypi.org/legacy/` skips the check. |
 | `linux-target` | string | `x86_64` | |
 | `linux-arm64` | boolean | `false` | Also build a manylinux aarch64 wheel, cross-compiled on `ubuntu-latest`. |
-| `manylinux` | string | `auto` | Applies to both Linux wheels. |
+| `manylinux` | string | `auto` | Applies to both Linux wheels unless `linux-arm64-manylinux` is set. |
+| `linux-arm64-manylinux` | string | `2_28` | The aarch64 wheel's tag. manylinux2014's cross image has gcc 4.8, whose missing NEON intrinsics give a wheel that fails on import. |
 | `maturin-args` | string | `''` | Appended to every `maturin build`. |
 | `sdist` | boolean | `false` | Also build a source distribution. |
 | `timeout-minutes` | number | `45` | |
@@ -109,6 +110,10 @@ one is cross-compiled on `ubuntu-latest` rather than built on
 `ubuntu-24.04-arm`, which is free only for public repositories. There is no
 Windows wheel; Windows users go through WSL2. abi3 means one wheel per platform covers every interpreter, so
 the matrix is platforms only.
+
+Each Linux wheel is then installed on a runner of its own architecture
+(`ubuntu-latest`, `ubuntu-24.04-arm`) and every top-level module in it imported.
+A failure fails the call, so the caller's publish is skipped.
 
 **Do not put the CubeCL `cpu` feature in a wheel.** It pulls
 `tracel-llvm-bundler`, a prebuilt LLVM needing glibc 2.33+, and no manylinux

@@ -65,9 +65,9 @@ in if it uses one.
 | `publish` | boolean | `true` | Check the index first and skip the wheel matrix when the version is already there. It does not upload. |
 | `repository-url` | string | `''` | Which index the version check consults. `https://test.pypi.org/legacy/` skips the check. |
 | `linux-target` | string | `x86_64` | |
-| `linux-arm64` | boolean | `false` | Also build a manylinux aarch64 wheel, cross-compiled on `ubuntu-latest`. |
+| `linux-arm64` | boolean | `false` | Also build a manylinux aarch64 wheel, natively on `ubuntu-24.04-arm`. |
 | `manylinux` | string | `auto` | Applies to both Linux wheels unless `linux-arm64-manylinux` is set. |
-| `linux-arm64-manylinux` | string | `2_28` | The aarch64 wheel's tag. manylinux2014's cross image has gcc 4.8, whose missing NEON intrinsics give a wheel that fails on import. |
+| `linux-arm64-manylinux` | string | `2_28` | The aarch64 wheel's tag. `2_28` is the pypa image with gcc 14. |
 | `maturin-args` | string | `''` | Appended to every `maturin build`. |
 | `sdist` | boolean | `false` | Also build a source distribution. |
 | `timeout-minutes` | number | `45` | |
@@ -106,8 +106,8 @@ at even if `main` has moved on.
 Wheels come from a `PyO3/maturin-action@v1` matrix: manylinux on
 `ubuntu-latest`, `macos-15` for arm64 and `macos-15-intel` for x86_64, plus an
 optional sdist and, with `linux-arm64: true`, a manylinux aarch64 wheel. That
-one is cross-compiled on `ubuntu-latest` rather than built on
-`ubuntu-24.04-arm`, which is free only for public repositories. There is no
+one is built natively on `ubuntu-24.04-arm`, which is free only for public
+repositories: the cross images' gcc is too old for simsimd. There is no
 Windows wheel; Windows users go through WSL2. abi3 means one wheel per platform covers every interpreter, so
 the matrix is platforms only.
 

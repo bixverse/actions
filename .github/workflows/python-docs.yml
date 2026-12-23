@@ -26,6 +26,12 @@ on:
           about matching what the test lane compiled rather than speed.
         type: string
         default: '--release'
+      generator:
+        description: >-
+          `mkdocs` or `zensical`. Zensical reads the same `mkdocs.yml`; pin its
+          version in `docs-deps`.
+        type: string
+        default: 'mkdocs'
       docs-deps:
         description: Packages the docs build needs, space separated.
         type: string
@@ -106,8 +112,13 @@ jobs:
           if [ '${{ inputs.strict }}' = 'true' ]; then
             args='--strict'
           fi
-          # shellcheck disable=SC2086
-          uv run --no-sync mkdocs build $args
+          if [ '${{ inputs.generator }}' = 'zensical' ]; then
+            # shellcheck disable=SC2086
+            uv run --no-sync zensical build --clean $args
+          else
+            # shellcheck disable=SC2086
+            uv run --no-sync mkdocs build $args
+          fi
 
       # The guard is the point. Without it any PR into main publishes unmerged
       # docs to gh-pages.

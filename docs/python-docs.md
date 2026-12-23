@@ -26,6 +26,7 @@ jobs:
 | `working-directory` | string | `python` | Where `mkdocs.yml` lives. |
 | `maturin` | boolean | `true` | Build the extension first. Off for a pure-Python package. |
 | `maturin-args` | string | `--release` | |
+| `generator` | string | `mkdocs` | `mkdocs` or `zensical`. Zensical reads the same `mkdocs.yml`; it needs `nbconvert jupytext ipykernel` for notebooks and `mkdocstrings[python]`, and its version pinned in `docs-deps`. |
 | `docs-deps` | string | `mkdocs mkdocs-material mkdocstrings[python]` | |
 | `python-version` | string | `3.12` | |
 | `strict` | boolean | `true` | `mkdocs build --strict`. |

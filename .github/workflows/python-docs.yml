@@ -115,6 +115,11 @@ jobs:
           if [ '${{ inputs.generator }}' = 'zensical' ]; then
             # shellcheck disable=SC2086
             uv run --no-sync zensical build --clean $args
+            # Zensical's strict mode lets a link to a missing notebook through.
+            if grep -rnE 'href="[^":]*\.ipynb' site --include='*.html'; then
+              echo '::error::Unresolved notebook link'
+              exit 1
+            fi
           else
             # shellcheck disable=SC2086
             uv run --no-sync mkdocs build $args

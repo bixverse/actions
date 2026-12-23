@@ -61,10 +61,9 @@ on:
         default: x86_64
       linux-arm64:
         description: >-
-          Also build a manylinux aarch64 wheel, cross-compiled on an x86_64
-          runner. Off by default: a dependency with C or a build script that
-          probes the host can break under cross-compilation, and one failed
-          wheel job skips the caller's publish for every platform.
+          Also build a manylinux aarch64 wheel, natively on `ubuntu-24.04-arm`.
+          Off by default: one failed wheel job skips the caller's publish for
+          every platform, so rehearse it with a dispatch first.
         type: boolean
         default: false
       manylinux:
@@ -77,9 +76,7 @@ on:
       linux-arm64-manylinux:
         description: >-
           manylinux tag for the aarch64 wheel alone, empty for `manylinux`.
-          `2_28` because manylinux2014's cross image has gcc 4.8: C++14 deps
-          fail to build, and C that calls NEON intrinsics its arm_neon.h lacks
-          (vaddvq_f32, ...) builds a wheel that fails on import.
+          `2_28` is the pypa image with gcc 14.
         type: string
         default: '2_28'
       maturin-args:
@@ -91,7 +88,8 @@ on:
       before-script-linux:
         description: >-
           Shell run inside the manylinux container before every Linux build,
-          e.g. to upgrade cmake: the aarch64 cross image ships 3.22.
+          e.g. to install a system library. The aarch64 image has a python3
+          without pip.
         type: string
         default: ''
       sdist:
@@ -298,9 +296,12 @@ jobs:
             {name: "macos-arm64", runner: "macos-15", target: "aarch64", manylinux: "auto"},
             {name: "macos-x86_64", runner: "macos-15-intel", target: "x86_64", manylinux: "auto"}
           ]')
+          # Native, not cross-compiled: the 2_28 cross image's gcc 7.5 cannot
+          # build simsimd (via cubecl), and 2014's gcc 4.8 links a wheel that
+          # fails on import.
           if [ "$ARM64" = 'true' ]; then
             include=$(jq -c --arg m "$ARM64_MANYLINUX" \
-              '. + [{name: "linux-arm64", runner: "ubuntu-latest", target: "aarch64", manylinux: $m}]' <<< "$include")
+              '. + [{name: "linux-arm64", runner: "ubuntu-24.04-arm", target: "aarch64", manylinux: $m}]' <<< "$include")
           fi
           echo "include=$include" >> "$GITHUB_OUTPUT"
           # the import check runs each Linux wheel on a native runner
@@ -346,10 +347,9 @@ jobs:
           if-no-files-found: error
 
   # Installs each Linux wheel on a runner of its own architecture and imports
-  # every top-level module in it. The aarch64 wheel is cross-compiled, so
-  # nothing else ever loads it before PyPI does; an undefined symbol only shows
-  # up at import. A failure here fails the call and so skips the caller's
-  # publish.
+  # every top-level module in it. Nothing else loads a wheel before PyPI does,
+  # and an undefined symbol only shows up at import. A failure here fails the
+  # call and so skips the caller's publish.
   import-check:
     name: Import ${{ matrix.name }} wheel
     needs: [version, wheels]

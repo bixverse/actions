@@ -53,10 +53,15 @@ jobs:
       contents: write
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      R_BIOC_VERSION: ${{ inputs.bioc-version }}
 
     steps:
       - uses: actions/checkout@v7
+
+      # Not in the job env: R errors on an empty R_BIOC_VERSION.
+      - name: Set Bioconductor version
+        if: inputs.bioc-version != ''
+        shell: bash
+        run: echo "R_BIOC_VERSION=${{ inputs.bioc-version }}" >> "$GITHUB_ENV"
 
       - uses: r-lib/actions/setup-pandoc@v2
 

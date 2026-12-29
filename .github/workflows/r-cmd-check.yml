@@ -34,7 +34,7 @@ on:
         default: false
       macos-x86:
         description: >-
-          Include macos-15-intel in the matrix. macOS-latest is arm64, so this
+          Include macos-15-intel in the matrix. macos-latest is arm64, so this
           is the only way to catch x86-only numerical differences before
           r-universe does.
         type: boolean
@@ -48,6 +48,13 @@ on:
           Extra CRAN-like repositories to add to the repos option, comma or
           space separated. Use for r-universe, e.g.
           https://gregorlueg.r-universe.dev.
+        type: string
+        default: ''
+      bioc-version:
+        description: >-
+          Bioconductor release for pak to resolve against, e.g. 3.24. Empty
+          leaves it to pak, which can lag behind when two releases share an R
+          version.
         type: string
         default: ''
       extra-sysdeps:
@@ -72,7 +79,7 @@ jobs:
       - id: build
         run: |
           cfg=$(jq -nc --arg linux '${{ inputs.linux-runner }}' \
-            '[{os: "macOS-latest", r: "release"}, {os: $linux, r: "release"}]')
+            '[{os: "macos-latest", r: "release"}, {os: $linux, r: "release"}]')
           if [ '${{ inputs.windows }}' = 'true' ]; then
             cfg=$(jq -c '. + [{os: "windows-latest", r: "release"}]' <<< "$cfg")
           fi
@@ -98,6 +105,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      R_BIOC_VERSION: ${{ inputs.bioc-version }}
 
     steps:
       - uses: actions/checkout@v7

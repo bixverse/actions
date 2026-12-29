@@ -50,6 +50,13 @@ on:
           https://gregorlueg.r-universe.dev.
         type: string
         default: ''
+      bioc-version:
+        description: >-
+          Bioconductor release for pak to resolve against, e.g. 3.24. Empty
+          leaves it to pak, which can lag behind when two releases share an R
+          version.
+        type: string
+        default: ''
       extra-sysdeps:
         description: Extra apt packages, space separated.
         type: string
@@ -98,6 +105,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      R_BIOC_VERSION: ${{ inputs.bioc-version }}
 
     steps:
       - uses: actions/checkout@v7

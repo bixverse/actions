@@ -34,7 +34,7 @@ on:
         default: false
       macos-x86:
         description: >-
-          Include macos-15-intel in the matrix. macOS-latest is arm64, so this
+          Include macos-15-intel in the matrix. macos-latest is arm64, so this
           is the only way to catch x86-only numerical differences before
           r-universe does.
         type: boolean
@@ -79,7 +79,7 @@ jobs:
       - id: build
         run: |
           cfg=$(jq -nc --arg linux '${{ inputs.linux-runner }}' \
-            '[{os: "macOS-latest", r: "release"}, {os: $linux, r: "release"}]')
+            '[{os: "macos-latest", r: "release"}, {os: $linux, r: "release"}]')
           if [ '${{ inputs.windows }}' = 'true' ]; then
             cfg=$(jq -c '. + [{os: "windows-latest", r: "release"}]' <<< "$cfg")
           fi

@@ -68,6 +68,16 @@ on:
           toolchain.
         type: string
         default: ''
+      fast:
+        description: >-
+          Check with devforge::fast_check() instead of rcmdcheck. Tests and
+          examples run in parallel and every crate goes through sccache.
+        type: boolean
+        default: false
+      devforge:
+        description: Where pak gets devforge from. Only used with fast.
+        type: string
+        default: github::bixverse/devforge
 
 jobs:
   matrix:
@@ -218,6 +228,7 @@ jobs:
             any::rmarkdown
             any::knitr
             any::rextendr
+            ${{ inputs.fast && inputs.devforge || '' }}
           needs: check
 
       - name: Rebuild from source (macOS)
@@ -227,7 +238,41 @@ jobs:
           install.packages(pkgs, type = "source", repos = "https://cloud.r-project.org")
         shell: Rscript {0}
 
+      # How long each test took last time, the slowest ones start first.
+      - name: Restore test timings
+        if: inputs.fast
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/devforge/seconds
+          key: devforge-seconds-${{ matrix.config.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: devforge-seconds-${{ matrix.config.os }}-
+
+      # The paths have to stay the same between runs, sccache hashes them.
+      - name: Fast check
+        if: inputs.fast
+        run: |
+          temp <- Sys.getenv("RUNNER_TEMP")
+          devforge::fast_check(
+            vignettes = FALSE,
+            cache_dir = file.path(temp, "devforge"),
+            check_dir = file.path(temp, "check"),
+            error_on = "error"
+          )
+        shell: Rscript {0}
+
+      - name: Upload check logs
+        if: always() && inputs.fast
+        uses: actions/upload-artifact@v7
+        with:
+          name: fast-check-${{ matrix.config.os }}
+          path: |
+            ${{ runner.temp }}/check/*.log
+            ${{ runner.temp }}/check/*.out
+            ${{ runner.temp }}/check/*.csv
+            ${{ runner.temp }}/check/*.Rcheck/*.log
+
       - uses: r-lib/actions/check-r-package@v2
+        if: ${{ !inputs.fast }}
         with:
           build_args: 'c("--no-manual","--no-build-vignettes")'
           args: 'c("--no-manual", "--no-vignettes")'

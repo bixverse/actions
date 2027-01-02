@@ -139,11 +139,11 @@ jobs:
           # PPM has no Windows arm64 binaries, so everything built from source
           # there (duckdb alone took 30 min). cran.r-universe.dev has them.
           use-public-rspm: ${{ matrix.config.os == 'windows-11-arm' && 'false' || 'always' }}
-          # No CRAN repo at all on macOS: pak resolves some any:: refs from a CRAN
-          # repo over PPM, and CRAN currently ships zstd macOS binaries pak cannot
-          # extract.
-          cran: ${{ runner.os == 'macOS' && 'https://packagemanager.posit.co/cran/latest' || matrix.config.os == 'windows-11-arm' && 'https://cran.r-universe.dev' || '' }}
-          extra-repositories: "${{ runner.os != 'macOS' && matrix.config.os != 'windows-11-arm' && 'https://cloud.r-project.org' || '' }} ${{ inputs.extra-repositories }}"
+          # CRAN repo on Linux only: pak resolves some any:: refs from a CRAN repo
+          # over PPM. CRAN currently ships zstd macOS binaries pak cannot extract,
+          # and its CDN has returned 503 for single Windows binaries.
+          cran: ${{ matrix.config.os == 'windows-11-arm' && 'https://cran.r-universe.dev' || runner.os != 'Linux' && 'https://packagemanager.posit.co/cran/latest' || '' }}
+          extra-repositories: "${{ runner.os == 'Linux' && 'https://cloud.r-project.org' || '' }} ${{ inputs.extra-repositories }}"
 
       # extendr links against the gnu ABI on Windows, not msvc. Rtools on arm64
       # is llvm-mingw, hence gnullvm.
